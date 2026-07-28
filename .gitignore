@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+backend/logs/
+backend/media/
+backend/staticfiles/
+frontend/dist/
+frontend/node_modules/
+.superpowers/
+venv/
+.venv/
