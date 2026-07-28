@@ -16,7 +16,12 @@
       "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 921d63d HEAD)",
       "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 921d63d c00da98)",
       "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" c00da98 HEAD)",
-      "Bash(python manage.py makemigrations rbac)"
+      "Bash(python manage.py makemigrations rbac)",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 9a6c67d 7bda046)",
+      "Bash(python manage.py makemigrations account)",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 7bda046 e214653)",
+      "Bash(python -c \"from apps.rbac.services import PermissionService; print\\('OK'\\)\")",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 21cf0d4 HEAD)"
     ]
   }
 }
