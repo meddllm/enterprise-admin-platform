@@ -7,7 +7,16 @@
       "Bash(echo 'node_modules/ *)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(python manage.py check)"
+      "Bash(python manage.py check)",
+      "Bash(python -c \"from apps.account.views import LoginView; print\\('views OK'\\)\")",
+      "Bash(python -c \"import django; import os; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings.dev'\\); django.setup\\(\\); from apps.account.views import LoginView; print\\('views OK'\\)\")",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" f73f132 HEAD)",
+      "Bash(npm run *)",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 2a0a0e6 HEAD)",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 921d63d HEAD)",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 921d63d c00da98)",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" c00da98 HEAD)",
+      "Bash(python manage.py makemigrations rbac)"
     ]
   }
 }

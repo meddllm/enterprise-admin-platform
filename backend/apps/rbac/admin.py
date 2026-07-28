@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Permission, Role
+from .models import Permission, Role, Menu
 
 
 @admin.register(Permission)
@@ -15,3 +15,10 @@ class RoleAdmin(admin.ModelAdmin):
     search_fields = ['name', 'code']
     list_filter = ['status']
     filter_horizontal = ['permissions']
+
+
+@admin.register(Menu)
+class MenuAdmin(admin.ModelAdmin):
+    list_display = ['name', 'type', 'path', 'sort', 'visible', 'status']
+    search_fields = ['name', 'path']
+    list_filter = ['type', 'visible', 'status']

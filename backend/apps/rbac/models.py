@@ -32,3 +32,27 @@ class Role(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Menu(models.Model):
+    TYPE_CHOICES = [('directory', '目录'), ('menu', '菜单'), ('button', '按钮')]
+
+    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='children')
+    name = models.CharField('菜单名称', max_length=64)
+    path = models.CharField('路由路径', max_length=128, blank=True)
+    component = models.CharField('组件路径', max_length=128, blank=True)
+    icon = models.CharField('图标', max_length=64, blank=True)
+    sort = models.IntegerField('排序', default=0)
+    type = models.CharField('类型', max_length=16, choices=TYPE_CHOICES, default='menu')
+    permission_code = models.CharField('权限编码', max_length=128, blank=True)
+    visible = models.BooleanField('可见', default=True)
+    keep_alive = models.BooleanField('缓存', default=False)
+    status = models.BooleanField('启用', default=True)
+
+    class Meta:
+        db_table = 'sys_menu'
+        verbose_name = '菜单'
+        ordering = ['sort']
+
+    def __str__(self):
+        return self.name
