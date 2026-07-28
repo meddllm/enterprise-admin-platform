@@ -24,7 +24,8 @@
       "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 21cf0d4 HEAD)",
       "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" 21cf0d4 ea6a0d7)",
       "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" ea6a0d7 f173b17)",
-      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" f173b17 HEAD)"
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" f173b17 HEAD)",
+      "Bash(bash \"C:\\\\Users\\\\su\\\\.claude\\\\skills\\\\subagent-driven-development\\\\scripts\\\\review-package\" f173b17 bb7144b)"
     ]
   }
 }
