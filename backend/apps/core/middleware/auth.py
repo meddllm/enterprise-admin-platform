@@ -47,6 +47,16 @@ class AuthMiddleware:
             validated = AccessToken(token)
             request.user_id = validated.get('user_id')
             request.device_id = validated.get('device_id')
+
+            try:
+                from apps.account.models import UserProfile
+                request.user = UserProfile.objects.get(id=request.user_id)
+            except Exception:
+                return JsonResponse({
+                    'code': ErrorCode.UNAUTHENTICATED,
+                    'data': None,
+                    'message': '用户不存在',
+                }, status=401)
         except Exception:
             return JsonResponse({
                 'code': ErrorCode.TOKEN_EXPIRED,
