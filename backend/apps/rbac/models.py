@@ -16,3 +16,19 @@ class Permission(models.Model):
 
     def __str__(self):
         return f'{self.name}({self.code})'
+
+
+class Role(models.Model):
+    name = models.CharField('角色名称', max_length=64, unique=True)
+    code = models.CharField('角色编码', max_length=64, unique=True)
+    status = models.BooleanField('启用', default=True)
+    remark = models.CharField('备注', max_length=255, blank=True)
+    permissions = models.ManyToManyField(Permission, blank=True, related_name='roles', verbose_name='权限列表')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'sys_role'
+        verbose_name = '角色'
+
+    def __str__(self):
+        return self.name
