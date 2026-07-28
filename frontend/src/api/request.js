@@ -49,8 +49,9 @@ service.interceptors.response.use(
       window.location.href = '/login'
       return Promise.reject(new Error('kicked'))
     }
-    ElMessage.error(message || '请求失败')
-    return Promise.reject(new Error(message))
+    const err = new Error(message || '请求失败')
+    err.code = code
+    return Promise.reject(err)
   },
   async error => {
     if (error.response?.status === 401) {
