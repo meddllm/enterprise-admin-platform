@@ -1,10 +1,12 @@
 from rest_framework import viewsets
+from rest_framework.views import APIView
 from rest_framework.decorators import action
 from apps.core.response import ApiResponse
 from apps.core.error_codes import ErrorCode
 from apps.core.exceptions import BusinessException
 from .models import Role, Permission, Menu
 from .serializers import RoleListSerializer, RoleDetailSerializer, RoleCreateSerializer, PermissionSerializer, MenuSerializer
+from .services import PermissionService
 
 
 class RoleViewSet(viewsets.ModelViewSet):
@@ -95,3 +97,13 @@ class MenuViewSet(viewsets.ModelViewSet):
                 item['children'] = children
             tree.append(item)
         return tree
+
+
+class MyPermissionsView(APIView):
+    def get(self, request):
+        permissions = PermissionService.get_user_permissions(request.user)
+        menus = PermissionService.get_user_menus(request.user)
+        return ApiResponse.success({
+            'permissions': list(permissions),
+            'menus': menus,
+        })

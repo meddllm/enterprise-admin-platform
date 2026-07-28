@@ -9,4 +9,5 @@ router.register(r'menus', views.MenuViewSet, basename='menu')
 
 urlpatterns = [
     path('rbac/', include(router.urls)),
+    path('rbac/my-permissions/', views.MyPermissionsView.as_view()),
 ]
