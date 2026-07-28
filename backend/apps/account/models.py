@@ -16,3 +16,34 @@ class UserProfile(AbstractUser):
         db_table = 'sys_user'
         verbose_name = '用户'
         verbose_name_plural = verbose_name
+
+
+class Device(models.Model):
+    """登录设备管理"""
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='devices')
+    device_id = models.CharField('设备ID', max_length=64, unique=True)
+    refresh_token = models.TextField('RefreshToken', blank=True)
+    ip = models.GenericIPAddressField('登录IP', blank=True, null=True)
+    user_agent = models.TextField('UserAgent', blank=True)
+    login_time = models.DateTimeField('登录时间', auto_now_add=True)
+    is_active = models.BooleanField('活跃', default=True)
+
+    class Meta:
+        db_table = 'sys_device'
+        verbose_name = '登录设备'
+        ordering = ['-login_time']
+
+
+class LoginLog(models.Model):
+    """登录审计日志"""
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='login_logs', null=True)
+    username = models.CharField('用户名', max_length=150)
+    ip = models.GenericIPAddressField('IP', blank=True, null=True)
+    user_agent = models.TextField('UA', blank=True)
+    login_time = models.DateTimeField('登录时间', auto_now_add=True)
+    result = models.CharField('结果', max_length=32)  # success / fail / locked / kicked
+    fail_reason = models.CharField('失败原因', max_length=255, blank=True)
+
+    class Meta:
+        db_table = 'sys_login_log'
+        verbose_name = '登录日志'
