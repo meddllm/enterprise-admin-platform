@@ -40,3 +40,27 @@ class Department(models.Model):
     class Meta:
         db_table = 'sys_department'
         verbose_name = '部门'
+
+
+class UserDepartment(models.Model):
+    user = models.ForeignKey('account.UserProfile', on_delete=models.CASCADE, related_name='user_departments')
+    department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name='user_departments')
+    is_primary = models.BooleanField('主部门', default=False)
+    status = models.CharField('状态', max_length=16, choices=[('active', '在职'), ('leave', '离职'), ('suspended', '挂起')], default='active')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'sys_user_department'
+        unique_together = [('user', 'department')]
+        verbose_name = '用户部门关联'
+
+
+class DepartmentAdmin(models.Model):
+    user = models.ForeignKey('account.UserProfile', on_delete=models.CASCADE, related_name='managed_departments')
+    department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name='admins')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'sys_department_admin'
+        unique_together = [('user', 'department')]
+        verbose_name = '部门管理员'
