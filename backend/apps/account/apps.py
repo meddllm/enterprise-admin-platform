@@ -1,6 +1,7 @@
 from django.apps import AppConfig
 
+
 class AccountConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'apps.account'
-    verbose_name = '账号模块'
+    verbose_name = '认证管理'

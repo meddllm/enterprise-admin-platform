@@ -1,16 +1,18 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+
 class UserProfile(AbstractUser):
-    """用户基础信息"""
-    phone = models.CharField('手机号', max_length=20, unique=True, null=True, blank=True)
-    avatar = models.URLField('头像', max_length=500, blank=True, default='')
-    is_active_in_org = models.BooleanField('组织内活跃', default=True)
+    nickname = models.CharField('昵称', max_length=64, blank=True)
+    phone = models.CharField('手机号', max_length=11, blank=True, unique=True, null=True)
+    avatar = models.ImageField('头像', upload_to='avatars/', blank=True)
+    employee_no = models.CharField('工号', max_length=32, blank=True)
+    position = models.CharField('职位', max_length=64, blank=True)
+    birthday = models.DateField('生日', null=True, blank=True)
+    gender = models.CharField('性别', max_length=1, choices=[('0', '未知'), ('1', '男'), ('2', '女')], default='0')
+    status = models.BooleanField('启用', default=True)
 
     class Meta:
-        verbose_name = '用户'
-        verbose_name_plural = '用户'
         db_table = 'sys_user'
-
-    def __str__(self):
-        return self.username
+        verbose_name = '用户'
+        verbose_name_plural = verbose_name
