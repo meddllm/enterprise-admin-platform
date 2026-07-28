@@ -11,6 +11,8 @@ class UserProfile(AbstractUser):
     birthday = models.DateField('生日', null=True, blank=True)
     gender = models.CharField('性别', max_length=1, choices=[('0', '未知'), ('1', '男'), ('2', '女')], default='0')
     status = models.BooleanField('启用', default=True)
+    roles = models.ManyToManyField('rbac.Role', blank=True, related_name='users', verbose_name='角色')
+    direct_permissions = models.ManyToManyField('rbac.Permission', blank=True, related_name='direct_users', verbose_name='直接权限')
 
     class Meta:
         db_table = 'sys_user'
