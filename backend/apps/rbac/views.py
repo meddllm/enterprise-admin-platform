@@ -3,8 +3,8 @@ from rest_framework.decorators import action
 from apps.core.response import ApiResponse
 from apps.core.error_codes import ErrorCode
 from apps.core.exceptions import BusinessException
-from .models import Role, Permission
-from .serializers import RoleListSerializer, RoleDetailSerializer, RoleCreateSerializer, PermissionSerializer
+from .models import Role, Permission, Menu
+from .serializers import RoleListSerializer, RoleDetailSerializer, RoleCreateSerializer, PermissionSerializer, MenuSerializer
 
 
 class RoleViewSet(viewsets.ModelViewSet):
@@ -45,3 +45,53 @@ class PermissionListViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = self.filter_queryset(self.get_queryset())
         serializer = self.get_serializer(queryset, many=True)
         return ApiResponse.success(serializer.data)
+
+
+class MenuViewSet(viewsets.ModelViewSet):
+    queryset = Menu.objects.all()
+    serializer_class = MenuSerializer
+
+    def list(self, request, *args, **kwargs):
+        """返回完整菜单树（不分页）"""
+        menus = Menu.objects.filter(status=True).order_by('sort')
+        tree = self._build_tree(menus)
+        return ApiResponse.success(tree)
+
+    def _build_tree(self, menus, parent=None):
+        tree = []
+        for menu in menus:
+            if menu.parent_id != (parent.id if parent else None):
+                continue
+            item = MenuSerializer(menu).data
+            children = self._build_tree(menus, menu)
+            if children:
+                item['children'] = children
+            tree.append(item)
+        return tree
+
+    def destroy(self, request, *args, **kwargs):
+        menu = self.get_object()
+        if menu.children.exists():
+            raise BusinessException(ErrorCode.PARAM_INVALID, '请先删除子菜单')
+        menu.delete()
+        return ApiResponse.success(message='菜单已删除')
+
+    @action(detail=False, methods=['get'], url_path='tree')
+    def full_tree(self, request):
+        """返回带权限编码的完整菜单树（供角色分配）"""
+        menus = Menu.objects.filter(status=True).order_by('sort')
+        tree = self._build_full_tree(menus)
+        return ApiResponse.success(tree)
+
+    def _build_full_tree(self, menus, parent=None):
+        tree = []
+        for menu in menus:
+            if menu.parent_id != (parent.id if parent else None):
+                continue
+            item = {'id': menu.id, 'name': menu.name, 'type': menu.type,
+                    'permission_code': menu.permission_code, 'path': menu.path}
+            children = self._build_full_tree(menus, menu)
+            if children:
+                item['children'] = children
+            tree.append(item)
+        return tree

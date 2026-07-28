@@ -5,6 +5,7 @@ from . import views
 router = DefaultRouter()
 router.register(r'roles', views.RoleViewSet, basename='role')
 router.register(r'permissions', views.PermissionListViewSet, basename='permission')
+router.register(r'menus', views.MenuViewSet, basename='menu')
 
 urlpatterns = [
     path('rbac/', include(router.urls)),
