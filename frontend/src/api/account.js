@@ -8,6 +8,10 @@ export function refreshToken(data) {
   return request({ url: '/auth/refresh/', method: 'post', data })
 }
 
+export function refreshAccessToken(data) {
+  return request({ url: '/auth/refresh/', method: 'post', data, skipAuthRefresh: true })
+}
+
 export function logout() {
   return request({ url: '/auth/logout/', method: 'post' })
 }

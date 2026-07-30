@@ -4,6 +4,7 @@ import logging
 from datetime import datetime
 from django.core.cache import cache
 from rest_framework_simplejwt.tokens import RefreshToken
+from apps.system.models import SysConfig
 from .models import Device, LoginLog
 
 logger = logging.getLogger('apps')
@@ -38,7 +39,7 @@ class TokenService:
         )
 
         # 检查在线设备上限，超出则踢掉最早的设备
-        max_devices = int(cache.get('sys.session_max') or 3)
+        max_devices = int(SysConfig.get_value('sys.session_max', 3) or 3)
         active_devices = Device.objects.filter(user=user, is_active=True).order_by('-login_time')
         if active_devices.count() > max_devices:
             for old_device in active_devices[max_devices:]:
@@ -52,10 +53,21 @@ class TokenService:
     def refresh_access(refresh_token_str, device_id):
         """刷新 Access Token，验证设备是否活跃"""
         refresh = RefreshToken(refresh_token_str)
-        if not Device.objects.filter(device_id=device_id, is_active=True).exists():
+        token_device_id = refresh.get('device_id')
+        user_id = refresh.get('user_id')
+        if token_device_id != device_id:
+            raise Exception('device mismatch')
+        if not Device.objects.filter(
+            user_id=user_id,
+            device_id=device_id,
+            refresh_token=refresh_token_str,
+            is_active=True,
+        ).exists():
             raise Exception('设备已下线')
-        refresh['device_id'] = device_id
-        return {'access': str(refresh.access_token), 'refresh': str(refresh)}
+        access = refresh.access_token
+        access['device_id'] = device_id
+        access['user_id'] = user_id
+        return {'access': str(access), 'refresh': str(refresh)}
 
     @staticmethod
     def revoke_device(user, device_id):
@@ -119,7 +131,7 @@ class SecurityService:
     @staticmethod
     def should_show_captcha(username):
         """判断是否需要显示验证码（失败次数 >= 配置阈值）"""
-        captcha_after = int(cache.get('sys.captcha_after') or 3)
+        captcha_after = int(SysConfig.get_value('sys.captcha_after', 3) or 3)
         fail_count = cache.get(f'login_fail:{username}', 0)
         return fail_count >= captcha_after
 

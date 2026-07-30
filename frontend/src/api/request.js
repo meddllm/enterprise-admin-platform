@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-import { getRefreshToken, setRefreshToken, removeRefreshToken } from '@/utils/auth'
+import { getRefreshToken, setRefreshToken, removeRefreshToken, getDeviceId } from '@/utils/auth'
 import { ERROR_CODE } from '@/utils/constants'
 
 const service = axios.create({
@@ -63,19 +63,31 @@ service.interceptors.response.use(
 )
 
 async function handleTokenRefresh(config) {
+  if (config?.skipAuthRefresh) {
+    return Promise.reject(new Error('refresh failed'))
+  }
+
+  const retryRequest = token => {
+    config.headers = config.headers || {}
+    config.headers['Authorization'] = `Bearer ${token}`
+    return service(config)
+  }
+
   if (!isRefreshing) {
     isRefreshing = true
     try {
       const refresh = getRefreshToken()
+      if (!refresh) throw new Error('missing refresh token')
       const { data } = await axios.post('/api/auth/refresh/', {
         refresh,
         device_id: getDeviceId(),
       })
       const userStore = useUserStore()
       userStore.accessToken = data.access
-      setRefreshToken(data.refresh)
+      if (data.refresh) setRefreshToken(data.refresh)
       onRefreshed(data.access)
       isRefreshing = false
+      return retryRequest(data.access)
     } catch (e) {
       isRefreshing = false
       refreshSubscribers = []
@@ -89,8 +101,7 @@ async function handleTokenRefresh(config) {
 
   return new Promise(resolve => {
     addRefreshSubscriber(token => {
-      config.headers['Authorization'] = `Bearer ${token}`
-      resolve(service(config))
+      resolve(retryRequest(token))
     })
   })
 }

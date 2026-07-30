@@ -51,7 +51,7 @@ const userStore = useUserStore()
 const appStore = useAppStore()
 const permissionStore = usePermissionStore()
 
-const systemName = ref('企业管理系统')
+const systemName = ref('锦程企业管控平台')
 const loading = ref(false)
 const showCaptcha = ref(false)
 const captchaQuestion = ref('')

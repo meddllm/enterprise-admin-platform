@@ -7,6 +7,7 @@ WHITELIST = [
     '/api/auth/captcha/',
     '/api/auth/refresh/',
     '/api/public/config/',
+    '/api/dict/entries-by-type/',
 ]
 
 
@@ -56,6 +57,32 @@ class AuthMiddleware:
                     'code': ErrorCode.UNAUTHENTICATED,
                     'data': None,
                     'message': '用户不存在',
+                }, status=401)
+
+            if not request.user.is_active or not request.user.status:
+                return JsonResponse({
+                    'code': ErrorCode.UNAUTHENTICATED,
+                    'data': None,
+                    'message': '账号已停用',
+                }, status=401)
+
+            if not request.device_id:
+                return JsonResponse({
+                    'code': ErrorCode.TOKEN_INVALID,
+                    'data': None,
+                    'message': 'Token无效',
+                }, status=401)
+
+            from apps.account.models import Device
+            if not Device.objects.filter(
+                user=request.user,
+                device_id=request.device_id,
+                is_active=True,
+            ).exists():
+                return JsonResponse({
+                    'code': ErrorCode.TOKEN_KICKED,
+                    'data': None,
+                    'message': '账号已下线',
                 }, status=401)
         except Exception:
             return JsonResponse({

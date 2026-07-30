@@ -1,6 +1,7 @@
 import time
 import json
 import logging
+from io import BytesIO
 
 logger = logging.getLogger('apps')
 
@@ -17,6 +18,11 @@ class RequestLogMiddleware:
 
     def __call__(self, request):
         start_time = time.time()
+
+        # 读取并缓存请求体（允许后续中间件/视图再次读取）
+        body_raw = request.body  # 触发缓存，Django 会将 _stream 读入 _body
+        body_str = body_raw.decode('utf-8', errors='replace') if body_raw else ''
+
         response = self.get_response(request)
         duration_ms = int((time.time() - start_time) * 1000)
 
@@ -27,9 +33,9 @@ class RequestLogMiddleware:
 
         # 脱敏请求体
         body = {}
-        if request.method in ('POST', 'PUT', 'PATCH') and request.body:
+        if request.method in ('POST', 'PUT', 'PATCH') and body_str:
             try:
-                body = json.loads(request.body)
+                body = json.loads(body_str)
                 for key in body:
                     if key.lower() in SENSITIVE_FIELDS:
                         body[key] = '***'

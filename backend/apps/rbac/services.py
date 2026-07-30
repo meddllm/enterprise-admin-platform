@@ -43,5 +43,8 @@ class PermissionService:
             children = PermissionService._build_tree(menus, permissions, menu)
             if children:
                 item['children'] = children
+            # 目录类型如果没有可见子菜单，不显示
+            if menu.type == 'directory' and not children:
+                continue
             tree.append(item)
         return tree

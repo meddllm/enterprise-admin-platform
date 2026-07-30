@@ -3,7 +3,7 @@
     <!-- 侧边栏 -->
     <el-aside :width="isCollapse ? '64px' : '220px'" class="layout-aside">
       <div class="logo-container">
-        <span v-if="!isCollapse" class="logo-text">{{ appStore.config['sys.name'] || '管理系统' }}</span>
+        <span v-if="!isCollapse" class="logo-text">{{ appStore.config['sys.name'] || '锦程企业管控平台' }}</span>
         <span v-else class="logo-text-mini">管</span>
       </div>
 
@@ -16,7 +16,11 @@
         text-color="#bfcbd9"
         active-text-color="#409EFF"
       >
-        <template v-for="menu in permissionStore.menus" :key="menu.id">
+        <el-menu-item index="/dashboard">
+            <el-icon><HomeFilled /></el-icon>
+            <template #title>首页</template>
+          </el-menu-item>
+          <template v-for="menu in permissionStore.menus" :key="menu.id">
           <!-- 有子菜单 -->
           <el-sub-menu v-if="menu.children && menu.children.length" :index="menu.path || String(menu.id)">
             <template #title>
@@ -58,16 +62,16 @@
           >
             <el-option
               v-for="d in userStore.myDepartments"
-              :key="d.id"
-              :label="d.name"
-              :value="d.id"
+              :key="d.department_id"
+              :label="d.department_name"
+              :value="d.department_id"
             />
           </el-select>
 
           <!-- 用户下拉 -->
           <el-dropdown @command="handleCommand">
             <span class="user-info">
-              <el-avatar :size="32" :src="userStore.userInfo?.avatar" />
+              <el-avatar :size="32" :src="headerAvatarUrl" />
               <span class="username">{{ userStore.userInfo?.nickname || userStore.userInfo?.username }}</span>
             </span>
             <template #dropdown>
@@ -88,13 +92,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import { useAppStore } from '@/store/app'
 import { usePermissionStore } from '@/store/permission'
 import { logout } from '@/api/account'
+import { getMyDepartments } from '@/api/org'
 import { removeRefreshToken } from '@/utils/auth'
+import { Fold, Expand, HomeFilled } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -104,9 +110,23 @@ const permissionStore = usePermissionStore()
 
 const isCollapse = ref(false)
 
+const headerAvatarUrl = computed(() => {
+  const av = userStore.userInfo?.avatar
+  if (!av) return ''
+  if (av.startsWith('data:') || av.startsWith('blob:')) return av
+  const separator = av.includes('?') ? '&' : '?'
+  return `${av}${separator}v=${userStore.avatarVersion || 0}`
+})
+
 onMounted(async () => {
+  try { await appStore.loadConfig() } catch (e) { /* ignore */ }
+  // 加载我的部门列表（用于部门切换器）
   try {
-    await appStore.loadConfig()
+    const depts = await getMyDepartments()
+    userStore.myDepartments = depts || []
+    if (!userStore.currentDeptId && userStore.myDepartments.length > 0) {
+      userStore.currentDeptId = userStore.myDepartments[0].department_id
+    }
   } catch (e) { /* ignore */ }
 })
 

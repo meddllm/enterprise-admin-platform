@@ -1,16 +1,20 @@
-from rest_framework import viewsets
 from rest_framework.views import APIView
 from rest_framework.decorators import action
+from apps.core.viewsets import BaseModelViewSet, BaseReadOnlyModelViewSet
 from apps.core.response import ApiResponse
 from apps.core.error_codes import ErrorCode
 from apps.core.exceptions import BusinessException
+from apps.core.permissions import RbacPermission
 from .models import Role, Permission, Menu
 from .serializers import RoleListSerializer, RoleDetailSerializer, RoleCreateSerializer, PermissionSerializer, MenuSerializer
 from .services import PermissionService
 
 
-class RoleViewSet(viewsets.ModelViewSet):
+class RoleViewSet(BaseModelViewSet):
     queryset = Role.objects.all()
+    permission_classes = [RbacPermission]
+    permission_resource = 'role'
+    permission_map = {'assign_permissions': 'sys:role:edit'}
 
     def get_serializer_class(self):
         if self.action == 'list':
@@ -39,9 +43,11 @@ class RoleViewSet(viewsets.ModelViewSet):
         return ApiResponse.success(message='权限分配成功')
 
 
-class PermissionListViewSet(viewsets.ReadOnlyModelViewSet):
+class PermissionListViewSet(BaseReadOnlyModelViewSet):
     queryset = Permission.objects.filter(status=True)
     serializer_class = PermissionSerializer
+    permission_classes = [RbacPermission]
+    permission_map = {'list': 'sys:role:list', 'retrieve': 'sys:role:list'}
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -49,9 +55,12 @@ class PermissionListViewSet(viewsets.ReadOnlyModelViewSet):
         return ApiResponse.success(serializer.data)
 
 
-class MenuViewSet(viewsets.ModelViewSet):
+class MenuViewSet(BaseModelViewSet):
     queryset = Menu.objects.all()
     serializer_class = MenuSerializer
+    permission_classes = [RbacPermission]
+    permission_resource = 'menu'
+    permission_map = {'full_tree': 'sys:role:list'}
 
     def list(self, request, *args, **kwargs):
         """返回完整菜单树（不分页）"""
